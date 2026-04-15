@@ -1,0 +1,444 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600&family=Syne:wght@500;600;700&display=swap');
+  *{box-sizing:border-box;margin:0;padding:0}
+  .wrap{font-family:'Plus Jakarta Sans',sans-serif;background:var(--color-background-tertiary);min-height:100vh}
+  .topbar{background:#0c2340;padding:10px 20px;display:flex;align-items:center;justify-content:space-between}
+  .topbar .brand{color:#fff;font-family:'Syne',sans-serif;font-weight:600;font-size:15px}
+  .dev-tag{background:#0f3460;color:#7eb8f5;font-size:11px;padding:3px 10px;border-radius:20px;font-weight:500}
+  .badge-sprint{background:#0e6655;color:#fff;font-size:11px;padding:3px 10px;border-radius:20px;margin-left:8px}
+  .tabs{background:#0f2a4a;display:flex;gap:0;border-bottom:2px solid #1a3d6b}
+  .tab{padding:11px 20px;color:#6b9cc7;font-size:13px;font-weight:500;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;transition:all .2s;white-space:nowrap}
+  .tab.active{color:#fff;border-bottom-color:#3b9eff;background:#0c2340}
+  .tab:hover:not(.active){color:#a5c8f0;background:#112d50}
+  .content{padding:20px}
+  .screen{display:none}
+  .screen.active{display:block}
+
+  .card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:12px;padding:18px;margin-bottom:14px}
+  .card-header{display:flex;align-items:center;gap:10px;margin-bottom:14px;padding-bottom:12px;border-bottom:0.5px solid var(--color-border-tertiary)}
+  .ch-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+  .ch-title{font-family:'Syne',sans-serif;font-weight:600;font-size:13px;color:var(--color-text-primary)}
+  .ch-sub{font-size:11px;color:var(--color-text-secondary);margin-top:1px}
+  label{font-size:10px;font-weight:500;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:4px}
+  input,select,textarea{width:100%;padding:8px 11px;border:0.5px solid var(--color-border-tertiary);border-radius:8px;font-size:13px;font-family:'Plus Jakarta Sans',sans-serif;color:var(--color-text-primary);background:var(--color-background-secondary);outline:none;transition:border .15s}
+  input:focus,select:focus,textarea:focus{border-color:#3b9eff}
+  textarea{resize:vertical;min-height:60px}
+  .fg{display:flex;flex-direction:column;gap:4px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+  .grid4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:12px}
+  .full{grid-column:1/-1}
+  .btn-p{padding:9px 22px;background:#0c4a8f;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif}
+  .btn-s{padding:9px 22px;background:var(--color-background-secondary);color:var(--color-text-primary);border:0.5px solid var(--color-border-tertiary);border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif}
+  .btn-sm{padding:5px 12px;font-size:11px;border-radius:6px;font-weight:500;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;border:none}
+  .actions{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+
+  /* Pipeline */
+  .pipeline{display:flex;gap:8px;margin-bottom:16px;overflow-x:auto;padding-bottom:4px}
+  .stage{flex:1;min-width:120px;background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:10px;padding:10px 10px 8px;cursor:pointer;transition:all .15s;position:relative}
+  .stage.active-stage{border-color:#3b9eff;background:#e8f4ff}
+  .stage-label{font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:.4px;color:var(--color-text-secondary);margin-bottom:2px}
+  .stage-count{font-size:20px;font-weight:600;color:var(--color-text-primary);font-family:'Syne',sans-serif}
+  .stage-dot{width:8px;height:8px;border-radius:50%;position:absolute;top:8px;right:8px}
+
+  .lead-table{width:100%;border-collapse:collapse;font-size:12px}
+  .lead-table th{padding:8px 12px;text-align:left;font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:.4px;color:var(--color-text-secondary);border-bottom:0.5px solid var(--color-border-tertiary);background:var(--color-background-secondary)}
+  .lead-table td{padding:9px 12px;border-bottom:0.5px solid var(--color-border-tertiary);color:var(--color-text-primary);vertical-align:middle}
+  .lead-table tr:last-child td{border-bottom:none}
+  .avatar{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;flex-shrink:0}
+  .nc{display:flex;align-items:center;gap:8px}
+  .pill{padding:3px 9px;border-radius:20px;font-size:10px;font-weight:500}
+  .p-new{background:#dbeafe;color:#1e40af}
+  .p-contacted{background:#fef3c7;color:#92400e}
+  .p-interested{background:#d1fae5;color:#065f46}
+  .p-demo{background:#f3e8ff;color:#6b21a8}
+  .p-enrolled{background:#d1fae5;color:#065f46}
+  .p-lost{background:#fee2e2;color:#991b1b}
+  .overdue{color:#e24b4a;font-weight:500;font-size:10px}
+  .today{color:#0f9d7e;font-weight:500;font-size:10px}
+  .action-dots{cursor:pointer;color:var(--color-text-secondary);font-size:16px;padding:2px 6px;border-radius:4px}
+
+  /* call log */
+  .call-log-entry{background:var(--color-background-secondary);border-radius:8px;padding:12px;margin-bottom:8px;border-left:3px solid #3b9eff}
+  .cle-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+  .cle-name{font-weight:500;font-size:13px}
+  .cle-date{font-size:11px;color:var(--color-text-secondary)}
+  .cle-outcome{display:flex;gap:6px;align-items:center}
+  .outcome-badge{padding:2px 8px;border-radius:20px;font-size:10px;font-weight:500}
+  .oc-positive{background:#d1fae5;color:#065f46}
+  .oc-neutral{background:#fef3c7;color:#92400e}
+  .oc-negative{background:#fee2e2;color:#991b1b}
+  .cle-notes{font-size:12px;color:var(--color-text-secondary);margin-top:4px}
+  .cle-next{font-size:11px;color:#3b9eff;margin-top:4px}
+
+  /* summary cards */
+  .summary-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+  .sum-card{background:var(--color-background-secondary);border-radius:10px;padding:14px}
+  .sum-card .sl{font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:.4px;color:var(--color-text-secondary);margin-bottom:4px}
+  .sum-card .sv{font-size:22px;font-weight:600;color:var(--color-text-primary);font-family:'Syne',sans-serif}
+
+  /* source badges */
+  .src-walk{background:#dbeafe;color:#1e40af}
+  .src-ref{background:#d1fae5;color:#065f46}
+  .src-social{background:#f3e8ff;color:#6b21a8}
+  .src-ad{background:#fef3c7;color:#92400e}
+  .src-phone{background:#fee2e2;color:#991b1b}
+
+  /* conversion funnel */
+  .funnel{display:flex;flex-direction:column;gap:6px}
+  .funnel-row{display:flex;align-items:center;gap:10px}
+  .funnel-label{font-size:11px;color:var(--color-text-secondary);width:90px;flex-shrink:0;text-align:right}
+  .funnel-bar-wrap{flex:1;background:var(--color-background-secondary);border-radius:4px;height:22px;overflow:hidden}
+  .funnel-bar{height:100%;border-radius:4px;display:flex;align-items:center;padding-left:8px}
+  .funnel-val{font-size:11px;font-weight:500;color:#fff}
+  .funnel-pct{font-size:11px;color:var(--color-text-secondary);width:36px;text-align:right;flex-shrink:0}
+</style>
+
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand">CSC CRM &mdash; Lead Management Module</div>
+    <div style="display:flex;align-items:center;gap:6px">
+      <div class="dev-tag">Sathish Vishnu &mdash; Team Lead B</div>
+      <div class="badge-sprint">Sprint 2 &rarr; 5</div>
+    </div>
+  </div>
+  <div class="tabs">
+    <div class="tab active" onclick="lt('capture')">Lead Capture</div>
+    <div class="tab" onclick="lt('pipeline')">Pipeline View</div>
+    <div class="tab" onclick="lt('calllog')">Call Log</div>
+    <div class="tab" onclick="lt('followup')">Follow-Up</div>
+    <div class="tab" onclick="lt('report')">Conversion Report</div>
+  </div>
+
+  <!-- TAB 1: Lead Capture -->
+  <div class="content screen active" id="screen-capture">
+    <div class="card">
+      <div class="card-header">
+        <div class="ch-icon" style="background:#dbeafe">&#128100;</div>
+        <div><div class="ch-title">New Lead Entry</div><div class="ch-sub">Capture enquiry with contact details &amp; course interest</div></div>
+      </div>
+      <div class="grid3">
+        <div class="fg"><label>Lead Name</label><input type="text" value="Meena Devi" placeholder="Full name"/></div>
+        <div class="fg"><label>Phone Number</label><input type="tel" value="+91 9944332211"/></div>
+        <div class="fg"><label>Email (optional)</label><input type="email" placeholder="email@example.com"/></div>
+        <div class="fg"><label>Course of Interest</label><select><option>Python Full Stack</option><option>Web Design</option><option>Data Science</option><option>Tally + Excel</option><option>Not Decided</option></select></div>
+        <div class="fg"><label>Lead Source</label><select><option>Walk-in</option><option>Referral</option><option>Social Media</option><option>Advertisement</option><option>Phone Enquiry</option><option>Website</option></select></div>
+        <div class="fg"><label>Enquiry Date</label><input type="date" value="2026-04-15"/></div>
+        <div class="fg full"><label>Initial Notes</label><textarea placeholder="What did the lead enquire about? Any specific requirements?">Interested in evening batch. Has basic computer knowledge. Wants to join Python course after May.</textarea></div>
+        <div class="fg"><label>Assign To</label><select><option>Sathish Vishnu</option><option>Receptionist 1</option><option>Receptionist 2</option></select></div>
+        <div class="fg"><label>Next Follow-Up Date</label><input type="date" value="2026-04-17"/></div>
+        <div class="fg"><label>Initial Status</label>
+          <select>
+            <option>New</option><option>Contacted</option><option>Interested</option>
+          </select>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn-s">Clear</button>
+        <button class="btn-p">&#43; Save Lead &amp; Schedule Follow-Up</button>
+      </div>
+    </div>
+
+    <div class="card" style="padding:0;overflow:hidden">
+      <div style="padding:12px 16px;border-bottom:0.5px solid var(--color-border-tertiary);font-weight:500;font-size:13px">Recent Leads Today</div>
+      <table class="lead-table">
+        <thead><tr><th>Name</th><th>Phone</th><th>Course Interest</th><th>Source</th><th>Status</th><th>Follow-Up</th><th></th></tr></thead>
+        <tbody>
+          <tr>
+            <td><div class="nc"><div class="avatar" style="background:#dbeafe;color:#1e40af">MD</div><div><div style="font-weight:500">Meena Devi</div><div style="font-size:10px;color:var(--color-text-secondary)">LID-0089</div></div></div></td>
+            <td>99443 32211</td><td>Python Full Stack</td>
+            <td><span class="pill src-walk">Walk-in</span></td>
+            <td><span class="pill p-new">New</span></td>
+            <td><span class="today">Today</span></td>
+            <td><span class="action-dots">&#8942;</span></td>
+          </tr>
+          <tr>
+            <td><div class="nc"><div class="avatar" style="background:#f3e8ff;color:#6b21a8">VR</div><div><div style="font-weight:500">Vijay R</div><div style="font-size:10px;color:var(--color-text-secondary)">LID-0088</div></div></div></td>
+            <td>88332 21100</td><td>Data Science</td>
+            <td><span class="pill src-social">Social Media</span></td>
+            <td><span class="pill p-contacted">Contacted</span></td>
+            <td><span class="overdue">Overdue</span></td>
+            <td><span class="action-dots">&#8942;</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TAB 2: Pipeline -->
+  <div class="content screen" id="screen-pipeline">
+    <div class="pipeline">
+      <div class="stage active-stage">
+        <div class="stage-dot" style="background:#3b9eff"></div>
+        <div class="stage-label">New</div>
+        <div class="stage-count">14</div>
+      </div>
+      <div class="stage">
+        <div class="stage-dot" style="background:#f59e0b"></div>
+        <div class="stage-label">Contacted</div>
+        <div class="stage-count">9</div>
+      </div>
+      <div class="stage">
+        <div class="stage-dot" style="background:#10b981"></div>
+        <div class="stage-label">Interested</div>
+        <div class="stage-count">7</div>
+      </div>
+      <div class="stage">
+        <div class="stage-dot" style="background:#8b5cf6"></div>
+        <div class="stage-label">Demo Scheduled</div>
+        <div class="stage-count">4</div>
+      </div>
+      <div class="stage">
+        <div class="stage-dot" style="background:#0f9d7e"></div>
+        <div class="stage-label">Enrolled</div>
+        <div class="stage-count">11</div>
+      </div>
+      <div class="stage">
+        <div class="stage-dot" style="background:#e24b4a"></div>
+        <div class="stage-label">Lost</div>
+        <div class="stage-count">5</div>
+      </div>
+    </div>
+
+    <div class="card" style="padding:0;overflow:hidden">
+      <div style="padding:12px 16px;border-bottom:0.5px solid var(--color-border-tertiary);display:flex;align-items:center;justify-content:space-between">
+        <div style="font-weight:500;font-size:13px">All Leads &mdash; Pipeline View</div>
+        <div style="display:flex;gap:8px">
+          <select style="padding:5px 10px;font-size:11px;width:auto"><option>All Staff</option><option>Sathish Vishnu</option><option>Receptionist</option></select>
+          <button class="btn-sm btn-p">&#8595; Export</button>
+        </div>
+      </div>
+      <table class="lead-table">
+        <thead><tr><th>Lead</th><th>Course</th><th>Source</th><th>Assigned To</th><th>Stage</th><th>Last Contact</th><th>Next Follow-Up</th><th></th></tr></thead>
+        <tbody>
+          <tr>
+            <td><div class="nc"><div class="avatar" style="background:#dbeafe;color:#1e40af">MD</div><span style="font-weight:500">Meena Devi</span></div></td>
+            <td>Python</td><td><span class="pill src-walk">Walk-in</span></td>
+            <td style="font-size:11px">Sathish V</td>
+            <td><span class="pill p-new">New</span></td>
+            <td style="color:var(--color-text-secondary);font-size:11px">15 Apr</td>
+            <td><span class="today">17 Apr</span></td>
+            <td><span class="action-dots">&#8942;</span></td>
+          </tr>
+          <tr>
+            <td><div class="nc"><div class="avatar" style="background:#f3e8ff;color:#6b21a8">VR</div><span style="font-weight:500">Vijay R</span></div></td>
+            <td>Data Science</td><td><span class="pill src-social">Social</span></td>
+            <td style="font-size:11px">Receptionist</td>
+            <td><span class="pill p-contacted">Contacted</span></td>
+            <td style="color:var(--color-text-secondary);font-size:11px">13 Apr</td>
+            <td><span class="overdue">Overdue!</span></td>
+            <td><span class="action-dots">&#8942;</span></td>
+          </tr>
+          <tr>
+            <td><div class="nc"><div class="avatar" style="background:#d1fae5;color:#065f46">AN</div><span style="font-weight:500">Anitha N</span></div></td>
+            <td>Web Design</td><td><span class="pill src-ref">Referral</span></td>
+            <td style="font-size:11px">Sathish V</td>
+            <td><span class="pill p-interested">Interested</span></td>
+            <td style="color:var(--color-text-secondary);font-size:11px">14 Apr</td>
+            <td><span class="today">16 Apr</span></td>
+            <td><span class="action-dots">&#8942;</span></td>
+          </tr>
+          <tr>
+            <td><div class="nc"><div class="avatar" style="background:#fef3c7;color:#92400e">KP</div><span style="font-weight:500">Karan P</span></div></td>
+            <td>Python</td><td><span class="pill src-ad">Ad</span></td>
+            <td style="font-size:11px">Sathish V</td>
+            <td><span class="pill p-demo">Demo Scheduled</span></td>
+            <td style="color:var(--color-text-secondary);font-size:11px">12 Apr</td>
+            <td><span class="today">16 Apr</span></td>
+            <td><span class="action-dots">&#8942;</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TAB 3: Call Log -->
+  <div class="content screen" id="screen-calllog">
+    <div class="grid2" style="gap:16px">
+      <div>
+        <div class="card">
+          <div class="card-header">
+            <div class="ch-icon" style="background:#d1fae5">&#128222;</div>
+            <div><div class="ch-title">Log a Call</div><div class="ch-sub">Record call details for any lead</div></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div class="fg"><label>Lead Name</label><input type="text" value="Vijay R (LID-0088)" placeholder="Search lead..."/></div>
+            <div class="grid2">
+              <div class="fg"><label>Call Date</label><input type="date" value="2026-04-15"/></div>
+              <div class="fg"><label>Call Time</label><input type="time" value="14:30"/></div>
+              <div class="fg"><label>Duration (mins)</label><input type="number" value="8" placeholder="minutes"/></div>
+              <div class="fg"><label>Call Outcome</label>
+                <select>
+                  <option>Interested &mdash; Follow-up needed</option>
+                  <option>Not Reachable</option>
+                  <option>Not Interested</option>
+                  <option>Demo Scheduled</option>
+                  <option>Enrolled</option>
+                </select>
+              </div>
+            </div>
+            <div class="fg"><label>Call Notes</label><textarea placeholder="What was discussed? Any commitments made?">Student is interested in evening batch. Will confirm after discussing with parents. Follow up on Thursday.</textarea></div>
+            <div class="fg"><label>Next Follow-Up Date</label><input type="date" value="2026-04-17"/></div>
+            <button class="btn-p" style="width:100%;margin-top:4px">&#128222; Save Call Log</button>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div style="font-weight:500;font-size:13px;margin-bottom:10px;color:var(--color-text-primary)">Recent Call History</div>
+        <div class="call-log-entry">
+          <div class="cle-top"><span class="cle-name">Vijay R</span><span class="cle-date">15 Apr &mdash; 2:30 PM &bull; 8 min</span></div>
+          <div class="cle-outcome"><span class="outcome-badge oc-positive">Interested</span></div>
+          <div class="cle-notes">Interested in evening batch. Will confirm after discussing with parents.</div>
+          <div class="cle-next">&#128197; Next follow-up: 17 Apr 2026</div>
+        </div>
+        <div class="call-log-entry" style="border-left-color:#f59e0b">
+          <div class="cle-top"><span class="cle-name">Meena Devi</span><span class="cle-date">14 Apr &mdash; 11:00 AM &bull; 5 min</span></div>
+          <div class="cle-outcome"><span class="outcome-badge oc-neutral">Not Reachable</span></div>
+          <div class="cle-notes">Called twice, no response. Try again tomorrow morning.</div>
+          <div class="cle-next">&#128197; Next follow-up: 15 Apr 2026</div>
+        </div>
+        <div class="call-log-entry" style="border-left-color:#0f9d7e">
+          <div class="cle-top"><span class="cle-name">Anitha N</span><span class="cle-date">13 Apr &mdash; 4:15 PM &bull; 12 min</span></div>
+          <div class="cle-outcome"><span class="outcome-badge oc-positive">Demo Scheduled</span></div>
+          <div class="cle-notes">Demo scheduled for 16 Apr at 4 PM. She will bring her brother too.</div>
+          <div class="cle-next">&#128197; Demo: 16 Apr 2026 at 4:00 PM</div>
+        </div>
+        <div class="call-log-entry" style="border-left-color:#e24b4a">
+          <div class="cle-top"><span class="cle-name">Karan P</span><span class="cle-date">12 Apr &mdash; 10:00 AM &bull; 3 min</span></div>
+          <div class="cle-outcome"><span class="outcome-badge oc-negative">Not Interested</span></div>
+          <div class="cle-notes">Changed mind. Joining a different institute. Lead marked as Lost.</div>
+          <div class="cle-next" style="color:#e24b4a">&#10006; Lead closed &mdash; Lost</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 4: Follow-Up -->
+  <div class="content screen" id="screen-followup">
+    <div class="summary-grid">
+      <div class="sum-card"><div class="sl">Due Today</div><div class="sv" style="color:#e24b4a">6</div></div>
+      <div class="sum-card"><div class="sl">Overdue</div><div class="sv" style="color:#f59e0b">3</div></div>
+      <div class="sum-card"><div class="sl">This Week</div><div class="sv">14</div></div>
+      <div class="sum-card"><div class="sl">Completed Today</div><div class="sv" style="color:#0f9d7e">4</div></div>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden">
+      <div style="padding:12px 16px;border-bottom:0.5px solid var(--color-border-tertiary);display:flex;align-items:center;justify-content:space-between">
+        <div style="font-weight:500;font-size:13px">Follow-Up Schedule</div>
+        <div style="display:flex;gap:8px">
+          <select style="padding:5px 10px;font-size:11px;width:auto"><option>All</option><option>Overdue</option><option>Today</option><option>This Week</option></select>
+        </div>
+      </div>
+      <table class="lead-table">
+        <thead><tr><th>Lead</th><th>Course</th><th>Stage</th><th>Scheduled For</th><th>Assigned To</th><th>Notes</th><th>Action</th></tr></thead>
+        <tbody>
+          <tr style="background:var(--color-background-danger,#fff8f8)">
+            <td><div class="nc"><div class="avatar" style="background:#fee2e2;color:#991b1b">VR</div><div><div style="font-weight:500">Vijay R</div><div style="font-size:9px" class="overdue">OVERDUE</div></div></div></td>
+            <td>Data Science</td><td><span class="pill p-contacted">Contacted</span></td>
+            <td><span class="overdue">13 Apr (2 days ago)</span></td>
+            <td style="font-size:11px">Sathish V</td>
+            <td style="font-size:11px;color:var(--color-text-secondary)">Missed call &mdash; retry</td>
+            <td><button class="btn-sm btn-p">Log Call</button></td>
+          </tr>
+          <tr>
+            <td><div class="nc"><div class="avatar" style="background:#dbeafe;color:#1e40af">MD</div><div><div style="font-weight:500">Meena Devi</div><div style="font-size:9px;color:#0f9d7e">TODAY</div></div></div></td>
+            <td>Python</td><td><span class="pill p-new">New</span></td>
+            <td><span class="today">15 Apr 2026</span></td>
+            <td style="font-size:11px">Sathish V</td>
+            <td style="font-size:11px;color:var(--color-text-secondary)">First follow-up call</td>
+            <td><button class="btn-sm btn-p">Log Call</button></td>
+          </tr>
+          <tr>
+            <td><div class="nc"><div class="avatar" style="background:#d1fae5;color:#065f46">AN</div><div><div style="font-weight:500">Anitha N</div><div style="font-size:9px;color:#0f9d7e">TOMORROW</div></div></div></td>
+            <td>Web Design</td><td><span class="pill p-demo">Demo Scheduled</span></td>
+            <td style="color:var(--color-text-secondary)">16 Apr 2026</td>
+            <td style="font-size:11px">Sathish V</td>
+            <td style="font-size:11px;color:var(--color-text-secondary)">Demo reminder call</td>
+            <td><button class="btn-sm btn-p">Log Call</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TAB 5: Conversion Report -->
+  <div class="content screen" id="screen-report">
+    <div class="summary-grid">
+      <div class="sum-card"><div class="sl">Total Leads</div><div class="sv">50</div></div>
+      <div class="sum-card"><div class="sl">Enrolled</div><div class="sv" style="color:#0f9d7e">11</div></div>
+      <div class="sum-card"><div class="sl">Conversion Rate</div><div class="sv" style="color:#3b9eff">22%</div></div>
+      <div class="sum-card"><div class="sl">Lost Leads</div><div class="sv" style="color:#e24b4a">5</div></div>
+    </div>
+
+    <div class="grid2" style="gap:14px">
+      <div class="card">
+        <div class="card-header" style="margin-bottom:12px">
+          <div class="ch-icon" style="background:#dbeafe">&#128202;</div>
+          <div><div class="ch-title">Lead Funnel &mdash; April 2026</div></div>
+        </div>
+        <div class="funnel">
+          <div class="funnel-row">
+            <div class="funnel-label">New</div>
+            <div class="funnel-bar-wrap"><div class="funnel-bar" style="width:100%;background:#3b9eff"><span class="funnel-val">50</span></div></div>
+            <div class="funnel-pct">100%</div>
+          </div>
+          <div class="funnel-row">
+            <div class="funnel-label">Contacted</div>
+            <div class="funnel-bar-wrap"><div class="funnel-bar" style="width:72%;background:#f59e0b"><span class="funnel-val">36</span></div></div>
+            <div class="funnel-pct">72%</div>
+          </div>
+          <div class="funnel-row">
+            <div class="funnel-label">Interested</div>
+            <div class="funnel-bar-wrap"><div class="funnel-bar" style="width:44%;background:#10b981"><span class="funnel-val">22</span></div></div>
+            <div class="funnel-pct">44%</div>
+          </div>
+          <div class="funnel-row">
+            <div class="funnel-label">Demo</div>
+            <div class="funnel-bar-wrap"><div class="funnel-bar" style="width:30%;background:#8b5cf6"><span class="funnel-val">15</span></div></div>
+            <div class="funnel-pct">30%</div>
+          </div>
+          <div class="funnel-row">
+            <div class="funnel-label">Enrolled</div>
+            <div class="funnel-bar-wrap"><div class="funnel-bar" style="width:22%;background:#0f9d7e"><span class="funnel-val">11</span></div></div>
+            <div class="funnel-pct">22%</div>
+          </div>
+          <div class="funnel-row">
+            <div class="funnel-label">Lost</div>
+            <div class="funnel-bar-wrap"><div class="funnel-bar" style="width:10%;background:#e24b4a"><span class="funnel-val">5</span></div></div>
+            <div class="funnel-pct">10%</div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header" style="margin-bottom:12px">
+          <div class="ch-icon" style="background:#d1fae5">&#128200;</div>
+          <div><div class="ch-title">Lead Source Performance</div></div>
+        </div>
+        <table style="width:100%;border-collapse:collapse;font-size:12px">
+          <thead><tr>
+            <th style="padding:6px 10px;text-align:left;font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:.4px;color:var(--color-text-secondary);border-bottom:0.5px solid var(--color-border-tertiary)">Source</th>
+            <th style="padding:6px 10px;text-align:center;font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:.4px;color:var(--color-text-secondary);border-bottom:0.5px solid var(--color-border-tertiary)">Leads</th>
+            <th style="padding:6px 10px;text-align:center;font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:.4px;color:var(--color-text-secondary);border-bottom:0.5px solid var(--color-border-tertiary)">Enrolled</th>
+            <th style="padding:6px 10px;text-align:center;font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:.4px;color:var(--color-text-secondary);border-bottom:0.5px solid var(--color-border-tertiary)">Rate</th>
+          </tr></thead>
+          <tbody>
+            <tr><td style="padding:8px 10px"><span class="pill src-ref">Referral</span></td><td style="text-align:center;padding:8px 10px">18</td><td style="text-align:center;padding:8px 10px;color:#0f9d7e;font-weight:500">6</td><td style="text-align:center;padding:8px 10px;font-weight:500">33%</td></tr>
+            <tr><td style="padding:8px 10px"><span class="pill src-walk">Walk-in</span></td><td style="text-align:center;padding:8px 10px">14</td><td style="text-align:center;padding:8px 10px;color:#0f9d7e;font-weight:500">4</td><td style="text-align:center;padding:8px 10px;font-weight:500">29%</td></tr>
+            <tr><td style="padding:8px 10px"><span class="pill src-social">Social Media</span></td><td style="text-align:center;padding:8px 10px">10</td><td style="text-align:center;padding:8px 10px;color:#0f9d7e;font-weight:500">1</td><td style="text-align:center;padding:8px 10px;font-weight:500">10%</td></tr>
+            <tr><td style="padding:8px 10px"><span class="pill src-ad">Advertisement</span></td><td style="text-align:center;padding:8px 10px">8</td><td style="text-align:center;padding:8px 10px;color:#0f9d7e;font-weight:500">0</td><td style="text-align:center;padding:8px 10px;font-weight:500;color:#e24b4a">0%</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function lt(id){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  const tabs=['capture','pipeline','calllog','followup','report'];
+  document.querySelectorAll('.tab')[tabs.indexOf(id)].classList.add('active');
+  document.getElementById('screen-'+id).classList.add('active');
+}
+</script>
